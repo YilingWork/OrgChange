@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>變革先鋒：7-Eleven 數位轉型實戰</title>
+    <style>
+        :root {
+            --primary: #008136; /* 7-11 Green */
+            --accent: #f48120;  /* 7-11 Orange */
+            --danger: #e7131a;  /* 7-11 Red */
+            --success: #27ae60;
+            --warning: #f39c12;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gold: #f1c40f;
+            --silver: #bdc3c7;
+            --bronze: #cd7f32;
+        }
+
+        body {
+            font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+            background-color: #eef2f3;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--dark);
+        }
+
+        #game-container {
+            width: 95%;
+            max-width: 900px;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        .page { display: none; }
+        .page.active { display: block; }
+
+        .intro-content { line-height: 1.8; }
+        .highlight { color: var(--primary); font-weight: bold; }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-group { text-align: center; }
+        .stat-label { font-size: 0.9em; color: #777; }
+        .stat-value { font-size: 1.1em; font-weight: 800; color: var(--primary); }
+
+        #display-area {
+            background: var(--light);
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 6px solid var(--accent);
+            margin-bottom: 20px;
+            min-height: 120px;
+        }
+
+        .npc-role { font-size: 0.85em; color: #666; margin-bottom: 5px; display: block; text-transform: uppercase; letter-spacing: 1px; }
+        .npc-name { font-weight: bold; color: var(--primary); font-size: 1.2em; margin-bottom: 10px; display: block; }
+        .scenario-text { font-size: 1.1em; line-height: 1.6; }
+
+        .prompt-text {
+            background: #fff3cd;
+            color: #856404;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            border: 1px solid #ffeeba;
+            font-size: 0.95em;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        button {
+            padding: 15px 20px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1em;
+            text-align: left;
+        }
+
+        button:hover {
+            background: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .medal-section {
+            text-align: center;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            background: #fff;
+        }
+        .medal-icon {
+            font-size: 80px;
+            line-height: 1;
+            display: block;
+            margin-bottom: 10px;
+        }
+        .medal-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .report-card { 
+            background: #fff; 
+            border: 1px solid #ddd; 
+            padding: 20px; 
+            border-radius: 10px; 
+            margin-top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .insight-box {
+            padding: 15px;
+            margin-top: 10px;
+            border-radius: 6px;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+        .insight-best { background-color: #e8f5e9; border: 1px solid #c8e6c9; color: #2e7d32; }
+        .insight-avg { background-color: #fff3e0; border: 1px solid #ffe0b2; color: #e65100; }
+        .insight-bad { background-color: #ffeeb2; border: 1px solid #ffcc80; color: #bf360c; }
+
+        .score-success { color: var(--success); font-weight: bold; }
+        .score-fail { color: var(--danger); font-weight: bold; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.9em; }
+        th, td { padding: 12px; border: 1px solid #eee; text-align: left; }
+        th { background: #f4f4f4; }
+
+        .progress-bar-container { width: 100px; height: 8px; background: #ddd; border-radius: 4px; margin-top: 5px; }
+        .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    
+    <!-- 第一頁：背景說明 -->
+    <div id="page-intro" class="page active">
+        <h1 style="color: var(--primary);">🏪 變革先鋒：7-Eleven 數位轉型實戰</h1>
+        <div class="intro-content">
+            <p><strong>👋 歡迎來到統一超商 (7-Eleven) 總部！</strong><br>
+                你是「智慧門市轉型專案」負責人。面對基本工資調漲、設備老舊與消費習慣轉向網購，7-Eleven 必須透過數位化維持市場龍頭地位。</p>
+            <p><strong>變革核心計畫：</strong><br>
+                1. 導入自助結帳機以應對人力短缺。<br>
+                2. 建設智慧補貨與 RFID 盤點系統降低錯誤率。<br>
+                3. 推動 EMS 能源管理系統降低電費並落實 ESG。</p>
+            <p><strong>榮譽獎勵判定：</strong><br>
+                績效評分達 <span class="highlight">80 分</span> 以上為變革成功：<br>
+                🥇 130分以上：<b>金牌領導者</b><br>
+                🥈 100-129分：<b>銀牌經理人</b><br>
+                🥉 80-99分：<b>銅牌實踐者</b><br>
+                ❌ 80分以下：<b>變革失敗</b>
+            </p>
+        </div>
+        <button onclick="startGame()" style="width: 100%; text-align: center; background: var(--primary); margin-top: 20px; font-weight: bold; font-size: 1.2em;">啟動智慧變革專案</button>
+    </div>
+
+    <!-- 第二頁：遊戲主畫面 -->
+    <div id="page-game" class="page">
+        <div class="header">
+            <div class="stat-group">
+                <div class="stat-label">當前階段</div>
+                <div id="step-name" class="stat-value">載入中...</div>
+            </div>
+            <div class="stat-group">
+                <div class="stat-label">變革時程</div>
+                <div id="day-val" class="stat-value">剩餘 90 天</div>
+                <div class="progress-bar-container"><div id="progress-inner" class="progress-fill"></div></div>
+            </div>
+            <div class="stat-group">
+                <div class="stat-label">轉型績效</div>
+                <div id="score-val" class="stat-value">0</div>
+            </div>
+        </div>
+
+        <div id="display-area">
+            <span id="npc-role-tag" class="npc-role">角色類別</span>
+            <span id="npc-name-tag" class="npc-name">姓名</span>
+            <div id="scenario-text" class="scenario-text">情境載入中...</div>
+        </div>
+
+        <div id="prompt-box" class="prompt-text" style="display: none;">
+            👉 變革經理，面對此突發抗拒，你打算採取哪項行動？
+        </div>
+
+        <div id="action-area" class="action-grid"></div>
+    </div>
+
+    <!-- 第三頁：診斷報告 -->
+    <div id="page-report" class="page">
+        <div class="medal-section" id="medal-section">
+            <span class="medal-icon" id="medal-icon"></span>
+            <div class="medal-title" id="medal-title"></div>
+        </div>
+
+        <h1 id="final-result-title" style="text-align:center;">7-Eleven 變革診斷報告</h1>
+        <p id="final-summary" style="text-align:center; padding: 0 20px;"></p>
+        
+        <div class="report-card">
+            <h3>📊 變革步驟執行評估</h3>
+            <table id="step-report-table">
+                <thead>
+                    <tr>
+                        <th>變革階段</th>
+                        <th>評價</th>
+                        <th>診斷分析與建議</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div class="report-card">
+            <h3>🧩 抗拒因子化解深度解析</h3>
+            <div id="resistance-feedback-list"></div>
+        </div>
+
+        <button onclick="location.reload()" style="margin-top: 20px; width: 100%; text-align: center; background: var(--primary);">重新制定計畫</button>
+    </div>
+</div>
+
+<script>
+    const state = {
+        currentDay: 1,
+        totalScore: 0,
+        currentStepIdx: 0,
+        resistanceIdx: 0,
+        history: [],
+        resistanceRecords: []
+    };
+
+    const config = {
+        steps: [
+            { 
+                title: "界定變革需求", 
+                desc: "7-Eleven 門市面臨基本工資調漲與能源支出飆升，每日手動盤點更耗時 2 小時。你的初步決策是？", 
+                days: 10,
+                options: [
+                    { text: "調閱近半年數據，分析人事成本、老舊設備維修費與盤點遺漏率的損失", score: 15, bestWhy: "【最佳實踐】數據分析能將效率低落的問題量化，為變革提供無可辯駁的客觀基礎。" },
+                    { text: "訪談門市領班與工讀生，收集他們對手動盤點與店務負擔的抱怨回饋", score: 10, avgWhy: "【可行但不足】訪談能收集情緒反饋，但若無數據支持，變革計畫難以在總部高層通過預算審核。" },
+                    { text: "直接對外宣佈 7-Eleven 將邁向『無人化』，要求門市即刻縮短營運開支", score: 5, badWhy: "【管理偏差】未經診斷就提出極端手段會引發內部恐慌，且無人化並非解決現有營運效率的唯一解。" }
+                ]
+            },
+            { 
+                title: "界定組織變革目標", 
+                desc: "確立需求後，你該如何定義 7-Eleven 的智慧化轉型目標？", 
+                days: 5,
+                options: [
+                    { text: "設定 KPI：首波試點門市出錯率降低 20%、能源管理系統達成電費下降 8%", score: 15, bestWhy: "【最佳實踐】明確且可衡量的指標（SMART原則）能讓員工理解數位轉型的具體成效。" },
+                    { text: "目標設定為：優化排班系統以降低離職率，並提升 APP 行動支付的使用率", score: 10, avgWhy: "【可行但不足】目標雖然正確，但與核心的「營運成本降低」連結度稍弱，需更具體化。" },
+                    { text: "目標設定為：成為全台最有科技感的便利商店，全面超越競爭對手", score: 5, badWhy: "【管理偏差】過於感性的口號無法轉化為具體的執行計畫，容易導致資源分配不均。" }
+                ]
+            },
+            { 
+                title: "界定抗拒來源", 
+                desc: "計畫推動前，你預測哪些族群會是最大的轉型阻力？", 
+                days: 5,
+                options: [
+                    { text: "鎖定『擔心被取代』的一線老店員與『憂心決策彈性下降』的中階主管", score: 15, bestWhy: "【最佳實踐】鎖定變革中最敏感的群體，能讓後續的溝通與獎勵機制更具精準度。" },
+                    { text: "針對常到店的年長顧客進行訪談，確認他們對自助結帳機的學習意願", score: 10, avgWhy: "【可行但不足】顧客雖是使用者，但員工若消極抵制，即便顧客願意學習，變革也會在門市層級停擺。" },
+                    { text: "假設所有員工與顧客都會為了更好的效率而張開雙臂歡迎新科技", score: 5, badWhy: "【管理偏差】忽視「社會心理抗拒」會導致計畫在實施階段因人為因素而迅速潰敗。" }
+                ]
+            },
+            { 
+                title: "選擇變革工具", 
+                desc: "為了實現目標，你打算優先配置哪種管理資源？", 
+                days: 5,
+                options: [
+                    { text: "優先建立數位教育訓練平台與內部門市導師制度 (支持技術)", score: 15, bestWhy: "【最佳實踐】透過提升能力（提昇和支持）與溝通，是化解對新科技不熟悉感的最核心手段。" },
+                    { text: "提供節能獎金與自助結帳機導入成功的達成激勵金 (物質買通)", score: 10, avgWhy: "【可行但不足】物質獎勵雖然快，但無法根除員工「怕學不會」或「怕被取代」的深層焦慮。" },
+                    { text: "下達行政命令：所有試點門市必須在一個月內達成全自動化 (強制)", score: 5, badWhy: "【管理偏差】強制手段會摧毀基層對總部的信任，導致員工流向其他不需科技操作的同業。" }
+                ]
+            },
+            { 
+                title: "擬定變革計畫", 
+                desc: "你的 18 個月三階段轉型計畫應如何安排？", 
+                days: 5,
+                options: [
+                    { text: "0-6月高來客數門市試點收集回饋、6-12月擴充至300間店、最終全面推行", score: 15, bestWhy: "【最佳實踐】階段性計畫能緩衝變革衝擊。從小規模試點獲取經驗後優化，成功率最高。" },
+                    { text: "首波直接在 6000 間門市同步部署自助結帳設備，展現轉型決心", score: 10, avgWhy: "【可行但不足】野心很大但風險極高。一旦系統介面不順，全台門市的客訴會瞬間癱瘓營運部。" },
+                    { text: "先採購所有硬體設備存放在倉庫，等技術穩定後再決定具體導入時程", score: 5, badWhy: "【管理偏差】數位轉型應隨市場環境動態調整，將資金鎖死在硬體而非人才培養是錯誤分配。" }
+                ]
+            },
+            {
+                title: "實施變革",
+                isResistance: true,
+                events: [
+                    { 
+                        npc: "阿明", 
+                        role: "一線門市店員 (中山區店)", 
+                        msg: "「我這輩子都在櫃台結帳。現在公司進這幾台機器(自助結帳)，是不是打算學會了就把我們老員工裁掉？」", 
+                        type: "擔心被自動化取代 (不確定性)", 
+                        bestTools: ["溝通", "提昇和支持"], 
+                        why: "員工害怕失去工作。應強調自動化是為了減少盤點與勞務負擔，讓員工轉向高品質的顧客服務與補位。" 
+                    },
+                    { 
+                        npc: "陳主任", 
+                        role: "營運部中階主管 (區域負責人)", 
+                        msg: "「新的智慧排班與績效APP數據太死板。以前我可以彈性調度熟識的店經理，現在權力好像被系統收走了。」", 
+                        type: "管理彈性下降 (害怕失去既有利益)", 
+                        bestTools: ["協商", "參與"], 
+                        why: "中階主管憂心權威喪失。應讓他們參與系統權限的設定與優化，使其成為數位管理的受益者。" 
+                    },
+                    { 
+                        npc: "老張", 
+                        role: "年長核心顧客 (社區常客)", 
+                        msg: "「我也想用那台機器結帳，但我刷老半天都過不去。這太浪費時間了，我以後還是去傳統超市買好了。」", 
+                        type: "對新設備使用不習慣 (認知差距)", 
+                        bestTools: ["提昇和支持", "參與"], 
+                        why: "顧客的學習門檻是變革殺手。應提供現場導引人員（支持）並根據回饋優化 APP 介面（參與）。" 
+                    },
+                    { 
+                        npc: "示範門市小組", 
+                        role: "大夜班團隊成員", 
+                        msg: "「現在連空調跟冷藏櫃都被 EMS (能源管理系統) 遠端監控。感覺總部連我們大夜班喝水都在盯著，真沒隱私。」", 
+                        type: "工作氛圍受壓迫 (社會關係重新建構)", 
+                        bestTools: ["溝通", "參與"], 
+                        why: "技術介入非正式關係。應強調數據是為了節能與預警（如停電），並將節能獎金回饋給小組。" 
+                    },
+                    { 
+                        npc: "總部財務長", 
+                        role: "財務與預算審核部經理", 
+                        msg: "「初期設備建置費高達 1.5 億元。我認為這投資風險太高，目前傳統方式雖然慢，但至少成本穩定。」", 
+                        type: "成本效益質疑 (認知差距)", 
+                        bestTools: ["力場分析", "溝通"], 
+                        why: "決策層在乎長期 ROI。應透過力場分析展示能源下降與人力節省後的成本回收年限。" 
+                    },
+                    { 
+                        npc: "新竹配送員", 
+                        role: "智慧補貨系統對接專員", 
+                        msg: "「AI 算出來的補貨量跟實際店內銷量經常對不起來，我不想照這個單子送貨，還是以前用手寫的準。」", 
+                        type: "對新技術的不信任 (認知差距)", 
+                        bestTools: ["參與", "溝通"], 
+                        why: "系統初期數據需人工校正。應讓配送員參與異常回報機制，透過共同優化來提升系統準確度。" 
+                    },
+                    { 
+                        npc: "小美", 
+                        role: "校區店工讀生 (數位原生族群)", 
+                        msg: "「APP 功能整合雖然好用，但現在我們要教客人下載集點、又要宣導線上領貨，工作量爆增卻沒感覺到效率。」", 
+                        type: "工作超量反彈 (不確定性)", 
+                        bestTools: ["提昇和支持", "協商"], 
+                        why: "數位整合帶來的新負擔。應透過優化後台自動化流程（支持）並給予數位推廣加成（協商）來緩解。" 
+                    }
+                ]
+            },
+            { 
+                title: "跟催與評估變革績效", 
+                desc: "計畫執行 18 個月後，你的收尾動作是？", 
+                days: 10,
+                options: [
+                    { text: "公開發布 ESG 永續報告與智慧門市績效數據，並公開表揚第一波轉型優秀團隊", score: 15, bestWhy: "【最佳實踐】變革需要「鞏固」。公開成果與表揚能將新模式內化為 7-Eleven 的組織文化。" },
+                    { text: "將數位工具的使用維護權限全面下放給各區經理，總部小組退回二線支持", score: 10, avgWhy: "【可行但不足】賦權雖好，但若缺乏持續的橫向數據連動與後續優化，變革效果可能隨時間遞減。" },
+                    { text: "確認系統穩定運作後，結案並將所有預算剩餘繳回財務部，專案就此結束", score: 5, badWhy: "【管理偏差】變革是動態過程。缺乏後續跟進與回饋機制，員工很容易在壓力下回歸舊有習慣。" }
+                ]
+            }
+        ],
+
+        toolMapping: [
+            { label: "展示長期節能數據與人力優化後的損益平衡分析 (力場分析)", tool: "力場分析" },
+            { label: "主動說明 AI 僅是輔助工作而非取代人類價值的角色 (溝通)", tool: "溝通" },
+            { label: "邀請一線員工參與自助機介面與盤點流程的滾動修正 (參與)", tool: "參與" },
+            { label: "提供現場專人輔導、數位補習班與詳盡的操作手冊 (提昇和支持)", tool: "提昇和支持" },
+            { label: "針對抗拒主管提供新的數位績效指標配套與獎勵協談 (協商)", tool: "協商" },
+            { label: "將變革反對領袖拉入種子教師團，或給予特殊津貼 (操縱及買通)", tool: "操縱及買通" },
+            { label: "正式公告：不配合智慧轉型或節能政策者將進行降職處分 (強制)", tool: "強制" }
+        ]
+    };
+
+    function startGame() {
+        showPage('page-game');
+        renderStep();
+    }
+
+    function showPage(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function renderStep() {
+        const step = config.steps[state.currentStepIdx];
+        
+        document.getElementById('step-name').innerText = `步驟 ${state.currentStepIdx + 1}/7 ${step.title}`;
+        document.getElementById('day-val').innerText = `剩餘 ${Math.max(0, 90 - state.currentDay + 1)} 天`;
+        document.getElementById('progress-inner').style.width = (state.currentDay / 90 * 100) + "%";
+        document.getElementById('score-val').innerText = state.totalScore;
+
+        const actionArea = document.getElementById('action-area');
+        actionArea.innerHTML = '';
+        
+        const npcRoleTag = document.getElementById('npc-role-tag');
+        const npcNameTag = document.getElementById('npc-name-tag');
+        const scenarioText = document.getElementById('scenario-text');
+        const promptBox = document.getElementById('prompt-box');
+
+        if (step.isResistance) {
+            promptBox.style.display = 'block';
+            const event = step.events[state.resistanceIdx];
+            npcRoleTag.innerText = event.role;
+            npcRoleTag.style.display = 'block';
+            npcNameTag.innerText = event.npc;
+            scenarioText.innerHTML = `<span style="color:#e67e22; font-size:0.9em; font-weight:bold;">[抗拒理由：${event.type}]</span><br>${event.msg}`;
+
+            config.toolMapping.forEach(item => {
+                const btn = document.createElement('button');
+                btn.innerText = item.label;
+                btn.onclick = () => handleResistanceChoice(item.tool, event);
+                actionArea.appendChild(btn);
+            });
+        } else {
+            promptBox.style.display = 'none';
+            npcRoleTag.style.display = 'none';
+            npcNameTag.innerText = "變革規劃提示";
+            scenarioText.innerText = step.desc;
+
+            step.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.innerText = opt.text;
+                btn.onclick = () => handleNormalChoice(opt, step);
+                actionArea.appendChild(btn);
+            });
+        }
+    }
+
+    function handleNormalChoice(opt, step) {
+        let insight = "";
+        if (opt.score === 15) insight = opt.bestWhy;
+        else if (opt.score === 10) insight = opt.avgWhy;
+        else insight = opt.badWhy;
+
+        state.history.push({ title: step.title, score: opt.score, chosen: opt.text, insight: insight });
+        state.totalScore += opt.score;
+        state.currentDay += step.days;
+        state.currentStepIdx++;
+        checkGameStatus();
+    }
+
+    function handleResistanceChoice(chosenTool, event) {
+        const isBest = event.bestTools.includes(chosenTool);
+        let earnedScore = isBest ? 10 : (chosenTool === "強制" ? 3 : 0);
+
+        state.totalScore += earnedScore;
+        state.resistanceRecords.push({ npc: event.npc, role: event.role, type: event.type, chosen: chosenTool, isBest: isBest, bestOnes: event.bestTools, theoryWhy: event.why });
+
+        state.currentDay += 7; 
+        state.resistanceIdx++;
+
+        if (state.resistanceIdx < config.steps[state.currentStepIdx].events.length) {
+            renderStep();
+        } else {
+            state.currentStepIdx++;
+            checkGameStatus();
+        }
+    }
+
+    function checkGameStatus() {
+        if (state.currentStepIdx >= config.steps.length || state.currentDay > 90) {
+            showReport();
+        } else {
+            renderStep();
+        }
+    }
+
+    function showReport() {
+        showPage('page-report');
+        const score = state.totalScore;
+        const resultTitle = document.getElementById('final-result-title');
+        const medalIcon = document.getElementById('medal-icon');
+        const medalTitle = document.getElementById('medal-title');
+
+        let medalInfo = { icon: "❌", title: "變革計畫受阻", class: "score-fail", color: "#e74c3c" };
+
+        if (score >= 130) medalInfo = { icon: "🥇", title: "金牌領導者", class: "score-success", color: "var(--gold)" };
+        else if (score >= 100) medalInfo = { icon: "🥈", title: "銀牌經理人", class: "score-success", color: "var(--silver)" };
+        else if (score >= 80) medalInfo = { icon: "🥉", title: "銅牌實踐者", class: "score-success", color: "var(--bronze)" };
+
+        medalIcon.innerText = medalInfo.icon;
+        medalTitle.innerText = medalInfo.title;
+        medalTitle.style.color = medalInfo.color;
+        resultTitle.className = medalInfo.class;
+
+        document.getElementById('final-summary').innerHTML = `計畫總結分：<strong>${score}</strong> 分。<br>` + (score >= 80 ? `成功讓 7-Eleven 向數位智慧化邁進大步！你展現了卓越的變革手腕。` : "變革因阻力過大宣告中止，請參考下方分析重新學習。");
+
+        const tbody = document.querySelector('#step-report-table tbody');
+        tbody.innerHTML = '';
+        state.history.forEach(h => {
+            const statusClass = h.score === 15 ? 'insight-best' : (h.score === 10 ? 'insight-avg' : 'insight-bad');
+            tbody.innerHTML += `<tr><td colspan="3" style="background:#fff; border:none; padding:10px 0 0 0;"><strong>${h.title}</strong></td></tr><tr><td>${h.chosen}</td><td class="${h.score>=15?'score-success':'score-fail'}">${h.score>=15?'卓越':'欠佳'}</td><td><div class="insight-box ${statusClass}">${h.insight}</div></td></tr>`;
+        });
+
+        const resDiv = document.getElementById('resistance-feedback-list');
+        resDiv.innerHTML = '';
+        state.resistanceRecords.forEach(r => {
+            const card = document.createElement('div');
+            card.className = 'report-card';
+            card.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><strong>挑戰者：${r.npc} <span style="font-weight:normal; font-size:0.8em; color:#888;">(${r.role})</span></strong><span class="${r.isBest ? 'score-success' : 'score-fail'}">${r.isBest ? '應對得體' : '處理欠佳'}</span></div><div style="margin: 10px 0; font-size: 0.9em;">針對「${r.type}」你選擇：『${r.chosen}』</div><div class="insight-box ${r.isBest ? 'insight-best' : 'insight-bad'}"><strong>💡 診斷建議：</strong><br>${r.theoryWhy}${!r.isBest ? `<br><span style="color:var(--danger)">更合適的工具：${r.bestOnes.join(' 或 ')}</span>` : ''}</div>`;
+            resDiv.appendChild(card);
+        });
+    }
+</script>
+</body>
+</html>
